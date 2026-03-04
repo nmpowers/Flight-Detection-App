@@ -29,7 +29,7 @@ class DetectionService: Service() {
     override fun onCreate(){
         super.onCreate()
         makeNotifChannel()
-
+        // instantiate sensor reading models
         physSensors = PhysicalSensors(this)
         virtSensors = VirtualSensors(this)
         appSettings = appSettings(this)
