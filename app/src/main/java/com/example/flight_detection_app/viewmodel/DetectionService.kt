@@ -1,0 +1,261 @@
+package com.example.flight_detection_app.viewmodel
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import com.example.flight_detection_app.model.PhysicalSensors
+import com.example.flight_detection_app.model.Sample
+import com.example.flight_detection_app.model.VirtualSensors
+import com.example.flight_detection_app.model.appSettings
+import com.example.flight_detection_app.model.detectionMath
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlin.ranges.contains
+
+class DetectionService: Service() {
+    private lateinit var physSensors: PhysicalSensors
+    private lateinit var virtSensors: VirtualSensors
+    private lateinit var appSettings: appSettings
+
+    override fun onCreate(){
+        super.onCreate()
+        makeNotifChannel()
+
+        physSensors = PhysicalSensors(this)
+        virtSensors = VirtualSensors(this)
+        appSettings = appSettings(this)
+        physSensors.listen() // start listening to physical sensors
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        monitoringCoroutine?.cancel()
+        physSensors.stopListen()
+    }
+
+    private val CHANNEL_ID = "FlightDetectionChannel"
+    private val NOTIFICATION_ID = 1
+    private val serviceScope = CoroutineScope(Dispatchers.Default + Job())
+    private var monitoringCoroutine: Job? = null
+
+    // detection thresholds needed from the flyDetect paper
+    private val WINDOW_10S = 10_000_000_000L // 10 second window for analyzation
+    private val TAKEOFF_ROLL_LOW = 9.95f
+    private val TAKEOFF_ROLL_HIGH = 10.42f
+    private val LIFTOFF_LOW = 10.6f
+    private val LIFTOFF_HIGH = 12.0f
+
+    private var takeoffDetected = false
+    private var flyingDetected = false
+
+    override fun onStartCommand(intent: Intent, flags: Int, startId: Int): Int {
+        val notif = createNotif("On Standby, looking for takeoff...")
+        startForeground(NOTIFICATION_ID, notif)
+        startMonitoring()
+        return START_STICKY // restarts the service if it gets killed accidentally
+    }
+
+    private fun startMonitoring() {
+        if(monitoringCoroutine?.isActive == true) {
+            return // if we already started this, return
+        }
+
+        monitoringCoroutine = serviceScope.launch{
+            while(true){
+                val delayTime: Long
+                if (takeoffDetected){
+                    delayTime = 30_000L // 30 seconds
+                } else {
+                    delayTime = 60_000L // 60 seconds
+                }
+                delay(delayTime)
+
+                analyze()
+            }
+        }
+
+    }
+
+    /**
+     * Abstracted function for analyzation of either landing or takeoff.
+     * If we are flying, data will be analyzed for landing, if not the data will
+     * be analyzed for takeoff.
+     */
+    private suspend fun analyze() {
+        // if we are flying already then analyze landing, otherwise look for takeoff
+        if(!flyingDetected){
+            analyzeTakeoff()
+        } else {
+//            analyzeLanding() in case we want to analyze the landing like they did in the paper as well
+        }
+    }
+
+    private suspend fun analyzeTakeoff(){
+        val accelData = physSensors.getAccelerationData()
+        if (accelData.isEmpty()) {
+            return
+        }
+
+        val rollingAvgs = detectionMath.rollingAverage(accelData, WINDOW_10S)
+        val rollingVars = detectionMath.rollingVariance(accelData, rollingAvgs, WINDOW_10S)
+
+        // The paper found that if the data was super noisy, there was a clear difference
+        // between walking/running and a takeoff. The walking & running was much more noisy, while takeoff was smooth
+        if (checkForNoise(rollingVars)) {
+            takeoffDetected = false
+            return
+        }
+
+        // there is a distinction between roll (beginning of takeoff) and liftoff (actually leaving the ground)
+        // if roll is detected, then can check for liftoff afterwards
+        val rollOccurred = detectRoll(rollingAvgs)
+        if(rollOccurred){
+            takeoffDetected = true
+
+            // check if liftoff as occurred within the same sequence
+            val liftoffDetected = detectLift(rollingAvgs)
+            if(liftoffDetected){
+                val nearAirport = virtSensors.isNearAirport() // stub function for detecting airport locally
+                if (nearAirport) {
+                    flyingDetected = true
+                    takeoffDetected = false
+
+                    serviceScope.launch {
+                        appSettings.setFlyState(true)
+                        appSettings.incrementFlyCounter()
+                    }
+
+                    val notif = createNotif("Flying detected, please turn on Airplane Mode.")
+                    val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                    manager.notify(NOTIFICATION_ID, notif)
+                }
+            }
+        }
+    }
+
+    private fun createNotif(contentText: String): Notification {
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("Flight Detection Active")
+            .setContentText(contentText)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setOngoing(true)
+            .build()
+    }
+
+    private fun makeNotifChannel() {
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Flight Detection Service",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    /**
+     * This function detects whether noise is low enough for takeoff metrics.
+     * Within the flyDetect paper, if the noise is over 3.5 for at least 12 seconds, then
+     * it is classified as physical activity.
+     *
+     * Returns TRUE if noise matches physical activity or something else, FALSE if noise matches takeoff.
+     */
+    private fun checkForNoise(vars: List<Sample>): Boolean {
+        val NOISE_DURATION_MIN = 12_000_000_000L // 12 seconds
+        var noiseStartTime: Long? = null
+        for (sample in vars){
+            if (sample.value > 3.5){
+                // check if we have already been detecting too much noise
+                if (noiseStartTime == null){
+                    noiseStartTime = sample.timestamp
+                } else {
+                    // get how long we have been detecting high noise
+                    val timePassed = sample.timestamp - noiseStartTime
+                    // if the high noise has lasted 12 seconds or more then it is classified as physical activity
+                    if(timePassed >= NOISE_DURATION_MIN){
+                        return true
+                    }
+                }
+            } else {
+                // if value for noise goes back below 3.5 then we stop detecting
+                noiseStartTime = null
+            }
+        }
+        // if we detect no high noise in the whole window then return false
+        return false
+    }
+
+    /**
+     * This function checks if the averages for accelerations are maintained between the
+     * TAKEOFF_ROLL_LOW and TAKEOFF_ROLL_HIGH values for at least 17 seconds.
+     */
+    private fun detectRoll(avgs: List<Sample>): Boolean{
+        val ROLL_DURATION_MIN = 17_000_000_000L // 17 seconds
+        var rollStartTime: Long? = null
+        for(sample in avgs){
+            if(sample.value in TAKEOFF_ROLL_LOW..TAKEOFF_ROLL_HIGH){
+                // check if roll detection already started
+                if (rollStartTime == null){
+                    rollStartTime = sample.timestamp
+                } else {
+                    // check how long we have been detecting possible roll
+                    val timePassed = sample.timestamp - rollStartTime
+                    // if the roll has lasted 17 seconds or more then it is confirmed
+                    if (timePassed >= ROLL_DURATION_MIN){
+                        return true
+                    }
+                }
+            } else {
+                // if value for avg accel is below roll threshold then we don't start recording
+                rollStartTime = null
+            }
+        }
+        // if we have gone through all the points and there is no continuous accel in the range
+        // then no roll is detected
+        return false
+    }
+
+    /**
+     * This function checks if the averages for accelerations are maintained between the
+     * LIFTOFF_LOW and LIFTOFF_HIGH values for at least 5 seconds.
+     */
+    private fun detectLift(avgs: List<Sample>): Boolean {
+        val LIFT_DURATION_MIN = 5_000_000_000L
+        var liftStartTime: Long? = null
+        for (sample in avgs){
+            if(sample.value in LIFTOFF_LOW..LIFTOFF_HIGH){
+                // check if the lift detection has started already
+                if(liftStartTime == null){
+                    liftStartTime = sample.timestamp
+                } else {
+                    // check how long detection has been happening
+                    val timePassed = sample.timestamp - liftStartTime
+                    // if the time passed meets the threshold then a liftoff has occurred
+                    if(timePassed >= LIFT_DURATION_MIN){
+                        return true
+                    }
+                }
+            } else {
+                // if we step outside the range before hitting the threshold then
+                // stop detecting
+                liftStartTime = null
+            }
+        }
+        return false // if we get through all the samples and haven't maintained the lift then no lift off is detected
+    }
+
+
+}
