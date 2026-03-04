@@ -1,8 +1,6 @@
 package com.example.flight_detection_app.model
 
-import com.example.flight_detection_app.model.Sample
-
-object detectionMath {
+object DetectionMath {
 
     /**
      * This function finds the rolling average values of samples within a
