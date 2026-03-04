@@ -28,7 +28,7 @@ class PhysicalSensors(context: Context) : SensorEventListener {
     fun listen(){
         // paper said we need accelerometer at 20 Hz = 50 nanoseconds
         accel?.let {
-            sensManager.registerListener(this, it, 50_00)
+            sensManager.registerListener(this, it, 50_000)
         }
         // similarly we need Barometer at only 1 Hz = 1,000,000 nanoseconds
         barometer?.let {

@@ -13,14 +13,13 @@ import com.example.flight_detection_app.model.PhysicalSensors
 import com.example.flight_detection_app.model.Sample
 import com.example.flight_detection_app.model.VirtualSensors
 import com.example.flight_detection_app.model.appSettings
-import com.example.flight_detection_app.model.detectionMath
+import com.example.flight_detection_app.model.DetectionMath
+import com.example.flight_detection_app.model.DetectionState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.ranges.contains
 
 class DetectionService: Service() {
     private lateinit var physSensors: PhysicalSensors
@@ -79,8 +78,7 @@ class DetectionService: Service() {
                     delayTime = 60_000L // 60 seconds
                 }
                 delay(delayTime)
-
-                analyze()
+                analyze() // initiate analyzation of data
             }
         }
 
@@ -100,14 +98,22 @@ class DetectionService: Service() {
         }
     }
 
+    /**
+     * A function for analyzing the data being recorded to detect a takeoff from the plane based on acceleration averages.
+     * If the plane has entered take off then the accordingly indi
+     */
     private suspend fun analyzeTakeoff(){
         val accelData = physSensors.getAccelerationData()
         if (accelData.isEmpty()) {
             return
         }
 
-        val rollingAvgs = detectionMath.rollingAverage(accelData, WINDOW_10S)
-        val rollingVars = detectionMath.rollingVariance(accelData, rollingAvgs, WINDOW_10S)
+        val rollingAvgs = DetectionMath.rollingAverage(accelData, WINDOW_10S)
+        val rollingVars = DetectionMath.rollingVariance(accelData, rollingAvgs, WINDOW_10S)
+
+        // updating the live data for control logic page
+        DetectionState.currentAcceleration.value = rollingAvgs.lastOrNull()?.value ?: 0f
+        DetectionState.currentVariance.value = rollingVars.lastOrNull()?.value ?: 0f
 
         // The paper found that if the data was super noisy, there was a clear difference
         // between walking/running and a takeoff. The walking & running was much more noisy, while takeoff was smooth
@@ -130,6 +136,7 @@ class DetectionService: Service() {
                     flyingDetected = true
                     takeoffDetected = false
 
+                    // update app settings with new info
                     serviceScope.launch {
                         appSettings.setFlyState(true)
                         appSettings.incrementFlyCounter()
@@ -140,9 +147,15 @@ class DetectionService: Service() {
                     manager.notify(NOTIFICATION_ID, notif)
                 }
             }
+        } else { // if roll is undetected then we return false
+            takeoffDetected = false
         }
     }
 
+    /**
+     * A function for creating a notification with the Builder. This can be used to
+     * update the user with information on what the status of the detection is.
+     */
     private fun createNotif(contentText: String): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Flight Detection Active")
@@ -152,6 +165,10 @@ class DetectionService: Service() {
             .build()
     }
 
+    /**
+     * A function for generating a notification channel to be used to
+     * send generated notifications out to the user.
+     */
     private fun makeNotifChannel() {
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
