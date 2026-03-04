@@ -11,7 +11,7 @@ object detectionMath {
     fun rollingAverage(samples: List<Sample>, windowSize: Long): List<Sample> {
         val averages = mutableListOf<Sample>()
 
-        for(i in 0..samples.size){
+        for(i in 0 until samples.size){
             var current = samples[i]
             var sum = 0f
             var numOfSamples = 0
@@ -41,7 +41,7 @@ object detectionMath {
         windowSize: Long
     ): List<Sample> {
         val variances = mutableListOf<Sample>()
-        for (i in 0..rawSamples.size){
+        for (i in 0 until rawSamples.size){
             val current = rawSamples[i]
             val avg = rollingAvgs.getOrNull(i)?.value ?: continue
             var sumSqrdDiff = 0f
