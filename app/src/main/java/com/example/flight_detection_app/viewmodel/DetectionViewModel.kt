@@ -3,7 +3,7 @@ package com.example.flight_detection_app.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.flight_detection_app.model.DetectionState
-import com.example.flight_detection_app.model.appSettings
+import com.example.flight_detection_app.model.AppSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DetectionViewModel(
-    private val appSettings: appSettings
+    private val appSettings: AppSettings
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(DetectionUIState())
     val uiState: StateFlow<DetectionUIState> = _uiState.asStateFlow()

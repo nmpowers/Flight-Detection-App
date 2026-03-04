@@ -12,7 +12,7 @@ import androidx.core.app.NotificationCompat
 import com.example.flight_detection_app.model.PhysicalSensors
 import com.example.flight_detection_app.model.Sample
 import com.example.flight_detection_app.model.VirtualSensors
-import com.example.flight_detection_app.model.appSettings
+import com.example.flight_detection_app.model.AppSettings
 import com.example.flight_detection_app.model.DetectionMath
 import com.example.flight_detection_app.model.DetectionState
 import kotlinx.coroutines.CoroutineScope
@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 class DetectionService: Service() {
     private lateinit var physSensors: PhysicalSensors
     private lateinit var virtSensors: VirtualSensors
-    private lateinit var appSettings: appSettings
+    private lateinit var appSettings: AppSettings
 
     override fun onCreate(){
         super.onCreate()
@@ -32,7 +32,7 @@ class DetectionService: Service() {
         // instantiate sensor reading models
         physSensors = PhysicalSensors(this)
         virtSensors = VirtualSensors(this)
-        appSettings = appSettings(this)
+        appSettings = AppSettings(this)
         physSensors.listen() // start listening to physical sensors
     }
 

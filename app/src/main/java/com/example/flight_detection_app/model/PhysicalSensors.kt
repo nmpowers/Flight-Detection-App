@@ -60,6 +60,7 @@ class PhysicalSensors(context: Context) : SensorEventListener {
                 val mag = sqrt((x*x + y*y + z*z).toDouble()).toFloat() // sqrt needs a double, magnitude for a 3D vector
                 accelQueue.addLast(Sample(ts, mag))
                 cullQueue(accelQueue, ts, ACCEL_WINDOW)
+                DetectionState.currentAcceleration.value = mag
             }
             Sensor.TYPE_PRESSURE -> {
                 val press = event.values[0] // the only parameter is pressure in hPa

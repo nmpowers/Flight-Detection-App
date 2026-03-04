@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.map
 val Context.dataStore by preferencesDataStore(name = "flight_settings")
 
 
-class appSettings(private val context: Context) {
+class AppSettings(private val context: Context) {
     companion object {
         val IS_FLYING_KEY = booleanPreferencesKey("is_flying")
         val FLIGHT_COUNTER_KEY = intPreferencesKey("flight_counter")
