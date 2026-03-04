@@ -4,12 +4,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -40,7 +44,7 @@ class MainActivity : ComponentActivity() {
 @PreviewScreenSizes
 @Composable
 fun FlightDetectionAppApp() {
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.DASHBOARD) }
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -60,10 +64,14 @@ fun FlightDetectionAppApp() {
         }
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding)
-            )
+            Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+                when (currentDestination) {
+                    AppDestinations.DASHBOARD -> DashboardScreen()
+                    AppDestinations.CONTEXT_LOGIC -> ContextLogicScreen()
+                    AppDestinations.PRIVACY -> PrivacyScreen()
+                    AppDestinations.SETTINGS -> SettingsScreen()
+                }
+            }
         }
     }
 }
@@ -72,23 +80,25 @@ enum class AppDestinations(
     val label: String,
     val icon: ImageVector,
 ) {
-    HOME("Home", Icons.Default.Home),
-    FAVORITES("Favorites", Icons.Default.Favorite),
-    PROFILE("Profile", Icons.Default.AccountBox),
+    DASHBOARD("Dashboard", Icons.Default.Home),
+    CONTEXT_LOGIC("Logic", Icons.Default.Info),
+    PRIVACY("Privacy", Icons.Default.Lock),
+    SETTINGS("Settings", Icons.Default.Settings),
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+fun DashboardScreen(){
+    Text("Placeholder")
 }
-
-@Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    FlightDetectionAppTheme {
-        Greeting("Android")
-    }
+fun ContextLogicScreen(){
+    Text("Placeholder")
+}
+@Composable
+fun PrivacyScreen(){
+    Text("Placeholder")
+}
+@Composable
+fun SettingsScreen(){
+    Text("Placeholder")
 }
