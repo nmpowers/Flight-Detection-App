@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -33,20 +31,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.flight_detection_app.ui.theme.FlightDetectionAppTheme
 import com.example.flight_detection_app.viewmodel.DetectionViewModel
 import com.example.flight_detection_app.view.DashboardScreen
+import com.example.flight_detection_app.view.PrivacyScreen
 import com.example.flight_detection_app.model.AppSettings
 import com.example.flight_detection_app.viewmodel.DetectionService
+import com.example.flight_detection_app.viewmodel.PrivacyViewModel
 
 class MainActivity : ComponentActivity() {
     // using factory to make viewModel instance
-    private val viewModel: DetectionViewModel by viewModels {
+    private val detectionViewModel: DetectionViewModel by viewModels {
         object: ViewModelProvider.Factory {
             override fun <T: ViewModel> create(modelClass: Class<T>): T {
                 val settings = AppSettings(applicationContext)
@@ -57,19 +55,28 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    private val privacyViewModel: PrivacyViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             FlightDetectionAppTheme {
-                FlightDetectionAppApp(viewModel = viewModel)
+                FlightDetectionAppApp(
+                    detectionViewModel = detectionViewModel,
+                    privacyViewModel = privacyViewModel
+                )
             }
         }
     }
 }
 
 @Composable
-fun FlightDetectionAppApp(viewModel: DetectionViewModel) {
+fun FlightDetectionAppApp(
+    detectionViewModel: DetectionViewModel,
+    privacyViewModel: PrivacyViewModel
+) {
     val context = LocalContext.current
 
     val permsToRequest = mutableListOf(
@@ -92,6 +99,8 @@ fun FlightDetectionAppApp(viewModel: DetectionViewModel) {
             } else {
                 // display privacy screen info
             }
+            // Update privacy VM state after permission request
+            privacyViewModel.updatePermissions()
         }
     )
 
@@ -132,9 +141,9 @@ fun FlightDetectionAppApp(viewModel: DetectionViewModel) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
                 when (currentDestination) {
-                    AppDestinations.DASHBOARD -> DashboardScreen(viewModel)
+                    AppDestinations.DASHBOARD -> DashboardScreen(detectionViewModel)
                     AppDestinations.CONTEXT_LOGIC -> ContextLogicScreen()
-                    AppDestinations.PRIVACY -> PrivacyScreen()
+                    AppDestinations.PRIVACY -> PrivacyScreen(privacyViewModel)
                     AppDestinations.SETTINGS -> SettingsScreen()
                 }
             }
@@ -154,10 +163,6 @@ enum class AppDestinations(
 
 @Composable
 fun ContextLogicScreen(){
-    Text("Placeholder")
-}
-@Composable
-fun PrivacyScreen(){
     Text("Placeholder")
 }
 @Composable
