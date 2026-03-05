@@ -34,6 +34,15 @@ class DetectionService: Service() {
         virtSensors = VirtualSensors(this)
         appSettings = AppSettings(this)
         physSensors.listen() // start listening to physical sensors
+
+        serviceScope.launch{
+            DetectionState.startTestSimulation.collect { test ->
+                if (test) {
+                    takeoffSim() // run simulation then reset button trigger
+                    DetectionState.startTestSimulation.value = false
+                }
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -119,6 +128,7 @@ class DetectionService: Service() {
         // between walking/running and a takeoff. The walking & running was much more noisy, while takeoff was smooth
         if (checkForNoise(rollingVars)) {
             takeoffDetected = false
+            DetectionState.liveStatus.value = "Noisy activity detected (possible physical activity). Waiting..."
             return
         }
 
@@ -131,7 +141,8 @@ class DetectionService: Service() {
             // check if liftoff as occurred within the same sequence
             val liftoffDetected = detectLift(rollingAvgs)
             if(liftoffDetected){
-                val nearAirport = virtSensors.isNearAirport() // stub function for detecting airport locally
+                DetectionState.liveStatus.value = "Liftoff detected! Checking for airport proxy..."
+                val nearAirport = virtSensors.isNearAirport()
                 if (nearAirport) {
                     flyingDetected = true
                     takeoffDetected = false
@@ -145,10 +156,17 @@ class DetectionService: Service() {
                     val notif = createNotif("Flying detected, please turn on Airplane Mode.")
                     val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                     manager.notify(NOTIFICATION_ID, notif)
+                    DetectionState.liveStatus.value = "Flying detected! Please enable Airplane Mode."
+                } else {
+                    DetectionState.liveStatus.value = "False Detection: No airport detected."
+                    takeoffDetected = false
                 }
+            } else {
+                DetectionState.liveStatus.value = "Takeoff Roll detected! Waiting for lift off..."
             }
         } else { // if roll is undetected then we return false
             takeoffDetected = false
+            DetectionState.liveStatus.value = "Analyzing for takeoff..."
         }
     }
 
@@ -163,6 +181,38 @@ class DetectionService: Service() {
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setOngoing(true)
             .build()
+    }
+
+    private suspend fun takeoffSim(){
+        physSensors.simulationEnabled = true // mutex for locking recording to simulation
+        physSensors.clearQueue() // clear existing data
+
+        flyingDetected = false // force state off of flying since we are not detecting takeoff
+        takeoffDetected = false
+        serviceScope.launch {
+            appSettings.setFlyState(false) // reset flying state artificially
+        }
+
+        val currentTime = System.nanoTime()
+        val ONE_SECOND = 1_000_000_000L
+
+        // make a bunch of fake samples for 60 seconds
+        for(i in 0..60){
+            val ts = currentTime - (60 -i) * ONE_SECOND
+            val sampleVal = when {
+                i < 30 -> 9.81f // 30 seconds of nothing
+                i < 50 -> 10.20f // 20 seconds of 10.20 m/s2 accel for take off roll
+                else -> 11.20f // 10 seconds of 11.20 m/s2 accel for lift off
+            }
+            physSensors.testSampleInjection(ts, sampleVal)  // give one sample at a time to the accel queue
+            DetectionState.currentAcceleration.value = sampleVal // to update dashboard UI
+            delay(200)
+
+            if (i % 5 == 0){ // run analyze every 5 seconds
+                analyze()
+            }
+        }
+        physSensors.simulationEnabled = false // release mutex
     }
 
     /**

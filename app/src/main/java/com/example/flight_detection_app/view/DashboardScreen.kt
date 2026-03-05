@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -24,6 +26,7 @@ import com.composables.icons.lucide.Gauge
 import com.example.flight_detection_app.viewmodel.DetectionViewModel
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.TicketsPlane
+import com.example.flight_detection_app.model.DetectionState
 
 @Composable
 fun DashboardScreen(viewModel: DetectionViewModel) {
@@ -108,6 +111,20 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
                 )
             }
         }
+
+        Button(
+            onClick = {DetectionState.startTestSimulation.value = true},
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+        ) {
+            Text("Run Takeoff Logic Simulation")
+        }
+
+        Text(
+            text = "**Emulator location must be set close to Boston Logan Airport to pass the virtual proximity sensor check!**",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
 
 

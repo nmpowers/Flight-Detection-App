@@ -32,6 +32,12 @@ class AppSettings(private val context: Context) {
         }
     }
 
+    suspend fun setRollingState(takeoff: Boolean){
+        context.dataStore.edit { preferences ->
+            preferences[IS_FLYING_KEY] = takeoff
+        }
+    }
+
     suspend fun incrementFlyCounter(){
         context.dataStore.edit { preferences ->
             val current = preferences[FLIGHT_COUNTER_KEY] ?: 0

@@ -24,10 +24,6 @@ class DetectionViewModel(
         viewModelScope.launch{
             appSettings.flyingFlow.collect {
                 isCurrentlyFlying -> _uiState.update { it.copy(flying = isCurrentlyFlying)}
-
-                if(isCurrentlyFlying){
-                    _uiState.update { it.copy(status = "Flying detected, looks like you just took off!") }
-                }
             }
         }
 
@@ -46,6 +42,12 @@ class DetectionViewModel(
         viewModelScope.launch{
             DetectionState.currentAcceleration.collect {
                 accel -> _uiState.update {it.copy(acceleration = accel)}
+            }
+        }
+
+        viewModelScope.launch{
+            DetectionState.liveStatus.collect { newStatus ->
+                _uiState.update { it.copy(status = newStatus)}
             }
         }
     }
