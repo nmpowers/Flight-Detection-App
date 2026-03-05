@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -16,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.flight_detection_app.viewmodel.SettingsViewModel
@@ -23,6 +25,7 @@ import com.example.flight_detection_app.viewmodel.SettingsViewModel
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -73,6 +76,35 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                     onClick = { viewModel.resetFlightCounter() }
                 ) {
                     Text("Reset")
+                }
+            }
+
+        }
+
+        // Takeoff Settings
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth()
+            ) {
+                Text("Takeoff Actions", style = MaterialTheme.typography.titleLarge)
+                Text("Additional actions to perform when takeoff is detected", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(0.dp, 0.dp, 0.dp, 4.dp))
+
+                HorizontalDivider()
+
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                ) {
+                    Text("Lower screen brightness", style = MaterialTheme.typography.titleMedium)
+                    Switch(
+                        checked = uiState.lowerBrightness,
+                        onCheckedChange = { viewModel.setLowerBrightness(context, it) }
+                    )
                 }
             }
 

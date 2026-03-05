@@ -16,6 +16,7 @@ class AppSettings(private val context: Context) {
         val IS_FLYING_KEY = booleanPreferencesKey("is_flying")
         val FLIGHT_COUNTER_KEY = intPreferencesKey("flight_counter")
         val DARK_MODE_KEY = booleanPreferencesKey("dark_mode")
+        val LOWER_BRIGHTNESS_KEY = booleanPreferencesKey("lower_brightness")
     }
 
     // flow that the viewModel can observe
@@ -29,6 +30,10 @@ class AppSettings(private val context: Context) {
 
     val darkModeFlow: Flow<Boolean> = context.dataStore.data.map {
         preferences -> preferences[DARK_MODE_KEY] ?: false
+    }
+
+    val lowerBrightnessFlow: Flow<Boolean> = context.dataStore.data.map {
+        preferences -> preferences[LOWER_BRIGHTNESS_KEY] ?: false
     }
 
     suspend fun setFlyState(flying: Boolean){
@@ -56,4 +61,9 @@ class AppSettings(private val context: Context) {
         }
     }
 
+    suspend fun setLowerBrightness(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[LOWER_BRIGHTNESS_KEY] = enabled
+        }
+    }
 }
