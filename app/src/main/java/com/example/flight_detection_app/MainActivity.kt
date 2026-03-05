@@ -56,7 +56,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private val settingsViewModel: SettingsViewModel by viewModels()
+    private val settingsViewModel: SettingsViewModel by viewModels {
+        object: ViewModelProvider.Factory {
+            override fun <T: ViewModel> create(modelClass: Class<T>): T {
+                val settings = AppSettings(applicationContext)
+
+                // inject the dependency for settings in return
+                @Suppress("UNCHECKED_CAST")
+                return SettingsViewModel(settings) as T
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

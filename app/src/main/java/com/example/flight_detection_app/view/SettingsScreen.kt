@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -52,6 +53,27 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                     checked = uiState.darkMode,
                     onCheckedChange = { viewModel.setDarkMode(it) }
                 )
+            }
+
+        }
+
+        // Reset Flight Counter
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth()
+            ) {
+                Text("Flight Counter", style = MaterialTheme.typography.titleLarge)
+                Button(
+                    onClick = { viewModel.resetFlightCounter() }
+                ) {
+                    Text("Reset")
+                }
             }
 
         }
