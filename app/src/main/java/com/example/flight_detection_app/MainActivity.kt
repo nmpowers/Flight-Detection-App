@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -33,8 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -42,7 +38,9 @@ import com.example.flight_detection_app.ui.theme.FlightDetectionAppTheme
 import com.example.flight_detection_app.viewmodel.DetectionViewModel
 import com.example.flight_detection_app.view.DashboardScreen
 import com.example.flight_detection_app.model.AppSettings
+import com.example.flight_detection_app.view.SettingsScreen
 import com.example.flight_detection_app.viewmodel.DetectionService
+import com.example.flight_detection_app.viewmodel.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
     // using factory to make viewModel instance
@@ -57,19 +55,22 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    private val settingsViewModel: SettingsViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FlightDetectionAppTheme {
-                FlightDetectionAppApp(viewModel = viewModel)
+            FlightDetectionAppTheme(settingsViewModel = settingsViewModel) {
+                FlightDetectionAppApp(viewModel = viewModel, settingsViewModel = settingsViewModel)
             }
         }
     }
 }
 
 @Composable
-fun FlightDetectionAppApp(viewModel: DetectionViewModel) {
+fun FlightDetectionAppApp(viewModel: DetectionViewModel, settingsViewModel: SettingsViewModel) {
     val context = LocalContext.current
 
     val permsToRequest = mutableListOf(
@@ -135,7 +136,7 @@ fun FlightDetectionAppApp(viewModel: DetectionViewModel) {
                     AppDestinations.DASHBOARD -> DashboardScreen(viewModel)
                     AppDestinations.CONTEXT_LOGIC -> ContextLogicScreen()
                     AppDestinations.PRIVACY -> PrivacyScreen()
-                    AppDestinations.SETTINGS -> SettingsScreen()
+                    AppDestinations.SETTINGS -> SettingsScreen(settingsViewModel)
                 }
             }
         }
@@ -158,9 +159,5 @@ fun ContextLogicScreen(){
 }
 @Composable
 fun PrivacyScreen(){
-    Text("Placeholder")
-}
-@Composable
-fun SettingsScreen(){
     Text("Placeholder")
 }
