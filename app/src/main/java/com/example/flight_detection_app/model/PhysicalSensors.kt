@@ -22,6 +22,9 @@ class PhysicalSensors(context: Context) : SensorEventListener {
     private val ACCEL_WINDOW = 60_000_000_000L
     private val BARO_WINDOW = 91_000_000_000L
 
+    // to keep track of whether the real hardware sensors are being used for testing
+    var simulationEnabled = false
+
     /**
      * A function to be used to start the listening for the acceleration and barometric pressure sensing.
      */
@@ -48,7 +51,7 @@ class PhysicalSensors(context: Context) : SensorEventListener {
     }
 
     override fun onSensorChanged(event: SensorEvent?){
-        if (event == null) return // event could be null from parameter, if so return
+        if (event == null || simulationEnabled) return // event could be null from parameter, if so return
         val ts = event.timestamp
 
         when (event.sensor.type) {
@@ -61,6 +64,7 @@ class PhysicalSensors(context: Context) : SensorEventListener {
                 accelQueue.addLast(Sample(ts, mag))
                 cullQueue(accelQueue, ts, ACCEL_WINDOW)
                 DetectionState.currentAcceleration.value = mag
+                DetectionState.accelData.value = accelQueue.takeLast(100).map { it.value } // send the last 100 points of acceleration data to UI
             }
             Sensor.TYPE_PRESSURE -> {
                 val press = event.values[0] // the only parameter is pressure in hPa
@@ -86,8 +90,34 @@ class PhysicalSensors(context: Context) : SensorEventListener {
     fun getAccelerationData(): List<Sample> = accelQueue.toList()
 
     /**
+     * A function for injecting test data into the acceleration queue for a 60-second window. This can be used
+     * to simulate physical situations artificially.
+     */
+    fun inputTestData(samples: List<Sample>){
+        accelQueue.clear()
+        accelQueue.addAll(samples)
+    }
+
+    /**
+     * A function to inject a single piece of sample data into the acceleration queue,
+     * mainly used for testing/simulation purposes.
+     */
+    fun testSampleInjection(ts: Long, value: Float){
+        accelQueue.addLast(Sample(ts, value))
+        cullQueue(accelQueue, ts, ACCEL_WINDOW)
+        DetectionState.accelData.value = accelQueue.takeLast(100).map { it.value } // feed sensor data to UI
+    }
+
+    /**
      * Function for grabbing the pressure data for later on in processing. Returns current window of data.
      */
     fun getPressureData(): List<Sample> = baroQueue.toList()
+
+    /**
+     * A function that is mostly useful for testing/simulation purposes, to clear the acceleration data queue.
+     */
+    fun clearQueue() {
+        accelQueue.clear()
+    }
 
 }
