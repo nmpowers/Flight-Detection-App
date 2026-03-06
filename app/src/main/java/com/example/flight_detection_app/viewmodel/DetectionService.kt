@@ -22,6 +22,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.Random
 
 class DetectionService: Service() {
     private lateinit var physSensors: PhysicalSensors
@@ -36,6 +37,23 @@ class DetectionService: Service() {
         virtSensors = VirtualSensors(this)
         appSettings = AppSettings(this)
         physSensors.listen() // start listening to physical sensors
+
+        serviceScope.launch{
+            DetectionState.startTestSimulation.collect { test ->
+                if (test) {
+                    takeoffSim() // run simulation then reset trigger
+                    DetectionState.startTestSimulation.value = false
+                }
+            }
+        }
+        serviceScope.launch{
+            DetectionState.startNoiseSimulation.collect { test ->
+                if (test){
+                    noiseSim() // run the noise simulation and reset trigger
+                    DetectionState.startNoiseSimulation.value = false
+                }
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -117,10 +135,16 @@ class DetectionService: Service() {
         DetectionState.currentAcceleration.value = rollingAvgs.lastOrNull()?.value ?: 0f
         DetectionState.currentVariance.value = rollingVars.lastOrNull()?.value ?: 0f
 
+        // Reset detection state values for new takeoff analysis
+        DetectionState.liftoffDetected.value = false
+        DetectionState.nearAirport.value = false
+        DetectionState.takeoffDetected.value = false
+
         // The paper found that if the data was super noisy, there was a clear difference
         // between walking/running and a takeoff. The walking & running was much more noisy, while takeoff was smooth
         if (checkForNoise(rollingVars)) {
             takeoffDetected = false
+            DetectionState.liveStatus.value = "Noisy activity detected (possible physical activity). Waiting..."
             return
         }
 
@@ -129,14 +153,20 @@ class DetectionService: Service() {
         val rollOccurred = detectRoll(rollingAvgs)
         if(rollOccurred){
             takeoffDetected = true
+            DetectionState.takeoffDetected.value = true
+            DetectionState.nearAirport.value = false
+            DetectionState.liftoffDetected.value = false
 
             // check if liftoff as occurred within the same sequence
             val liftoffDetected = detectLift(rollingAvgs)
             if(liftoffDetected){
-                val nearAirport = virtSensors.isNearAirport() // stub function for detecting airport locally
+                DetectionState.liveStatus.value = "Liftoff detected! Checking for airport proxy..."
+                DetectionState.liftoffDetected.value = true
+                val nearAirport = virtSensors.isNearAirport()
                 if (nearAirport) {
                     flyingDetected = true
                     takeoffDetected = false
+                    DetectionState.nearAirport.value = true
 
                     // update app settings with new info
                     serviceScope.launch {
@@ -153,10 +183,17 @@ class DetectionService: Service() {
                     val notif = createNotif("Flying detected, please turn on Airplane Mode.")
                     val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                     manager.notify(NOTIFICATION_ID, notif)
+                    DetectionState.liveStatus.value = "Flying detected! Please enable Airplane Mode."
+                } else {
+                    DetectionState.liveStatus.value = "False Detection: No airport detected."
+                    takeoffDetected = false
                 }
+            } else {
+                DetectionState.liveStatus.value = "Takeoff Roll detected! Waiting for lift off..."
             }
         } else { // if roll is undetected then we return false
             takeoffDetected = false
+            DetectionState.liveStatus.value = "Analyzing for takeoff..."
         }
     }
 
@@ -192,6 +229,83 @@ class DetectionService: Service() {
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setOngoing(true)
             .build()
+    }
+
+    /**
+     * A function for simulating flight detection, that injects fake samples into the
+     * physical sensors object. The injected samples will trigger both a takeoff and liftoff detection.
+     */
+    private suspend fun takeoffSim(){
+        physSensors.simulationEnabled = true // mutex for locking recording to simulation
+        physSensors.clearQueue() // clear existing data
+
+        flyingDetected = false // force state off of flying since we are not detecting takeoff
+        takeoffDetected = false
+        serviceScope.launch {
+            appSettings.setFlyState(false) // reset flying state artificially
+        }
+
+        val currentTime = System.nanoTime()
+        val ONE_SECOND = 1_000_000_000L
+        val random = Random()
+
+        // make a bunch of fake samples for 60 seconds
+        for(i in 0..60){
+            val ts = currentTime - (60 -i) * ONE_SECOND
+            var sampleVal = when {
+                i < 30 -> 9.81f // 30 seconds of nothing
+                i < 50 -> 10.20f // 20 seconds of 10.20 m/s2 accel for take off roll
+                else -> 12.20f // 10 seconds of 12.20 m/s2 accel for lift off
+            }
+            sampleVal = (sampleVal + random.nextGaussian() * 0.03).toFloat()
+            physSensors.testSampleInjection(ts, sampleVal)  // give one sample at a time to the accel queue
+            DetectionState.currentAcceleration.value = sampleVal // to update dashboard UI
+            delay(1000)
+
+            if (i % 5 == 0){ // run analyze every 5 seconds
+                analyze()
+            }
+        }
+        physSensors.simulationEnabled = false // release mutex
+    }
+
+    /**
+     * A function to simulate the noise someone may normally generate when using their
+     * phone while doing physical activity.
+     *
+     * This simulation can be used to show that the noise will be
+     * ignored and not registered as a liftoff or takeoff.
+     */
+    private suspend fun noiseSim(){
+        physSensors.simulationEnabled = true
+        physSensors.clearQueue()
+
+        flyingDetected = false
+        takeoffDetected = false
+        DetectionState.takeoffDetected.value = false
+        DetectionState.liveStatus.value = "Starting noise simulation..."
+
+        val currentTime = System.nanoTime()
+        val ONE_SECOND = 1_000_000_000L
+
+        // generating 60 seconds of data
+        for (i in 0..60){
+            val ts = currentTime - (60 -i) * ONE_SECOND
+
+            val sampleVal = when { // goes back and forth between high and low values after 40 seconds
+                i > 40 -> if (i % 2 ==0) 14.0f else 6.0f
+                else -> 9.81f
+            }
+
+            physSensors.testSampleInjection(ts, sampleVal)
+            DetectionState.currentAcceleration.value = sampleVal
+
+            delay(200)
+            if(i % 5 == 0 ) {
+                analyze()
+            }
+        }
+        physSensors.simulationEnabled = false // release mutex
     }
 
     /**

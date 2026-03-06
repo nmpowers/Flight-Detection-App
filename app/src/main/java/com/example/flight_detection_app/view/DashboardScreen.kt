@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -24,6 +26,7 @@ import com.composables.icons.lucide.Gauge
 import com.example.flight_detection_app.viewmodel.DetectionViewModel
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.TicketsPlane
+import com.example.flight_detection_app.model.DetectionState
 
 @Composable
 fun DashboardScreen(viewModel: DetectionViewModel) {
@@ -47,6 +50,7 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
                 containerColor = if (uiState.flying) MaterialTheme.colorScheme.secondaryContainer
+                                 else if (uiState.takeoffDetected) MaterialTheme.colorScheme.primaryContainer
                                  else MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
@@ -57,6 +61,7 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = if (uiState.flying) MaterialTheme.colorScheme.onSecondaryContainer
+                            else if (uiState.takeoffDetected) MaterialTheme.colorScheme.onPrimaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -120,6 +125,28 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
                 )
             }
         }
+
+        Button(
+            onClick = { DetectionState.startNoiseSimulation.value = true },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+        ) {
+            Text("Simulate Noise (Physical Activity)")
+        }
+
+        Button(
+            onClick = {DetectionState.startTestSimulation.value = true},
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+        ) {
+            Text("Run Takeoff Logic Simulation")
+        }
+
+        Text(
+            text = "**Emulator location must be set close to Boston Logan Airport or other airports in README to pass the virtual proximity sensor check!**",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
 
 

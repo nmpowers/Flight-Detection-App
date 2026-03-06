@@ -40,14 +40,17 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.flight_detection_app.ui.theme.FlightDetectionAppTheme
 import com.example.flight_detection_app.viewmodel.DetectionViewModel
 import com.example.flight_detection_app.view.DashboardScreen
+import com.example.flight_detection_app.view.ContextLogicScreen
+import com.example.flight_detection_app.view.PrivacyScreen
 import com.example.flight_detection_app.model.AppSettings
 import com.example.flight_detection_app.view.SettingsScreen
 import com.example.flight_detection_app.viewmodel.DetectionService
 import com.example.flight_detection_app.viewmodel.SettingsViewModel
+import com.example.flight_detection_app.viewmodel.PrivacyViewModel
 
 class MainActivity : ComponentActivity() {
     // using factory to make viewModel instance
-    private val viewModel: DetectionViewModel by viewModels {
+    private val detectionViewModel: DetectionViewModel by viewModels {
         object: ViewModelProvider.Factory {
             override fun <T: ViewModel> create(modelClass: Class<T>): T {
                 val settings = AppSettings(applicationContext)
@@ -71,19 +74,30 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+
+    private val privacyViewModel: PrivacyViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FlightDetectionAppTheme(settingsViewModel = settingsViewModel) {
-                FlightDetectionAppApp(viewModel = viewModel, settingsViewModel = settingsViewModel)
+            FlightDetectionAppTheme(settingsViewModel) {
+                FlightDetectionAppApp(
+                    detectionViewModel = detectionViewModel,
+                    privacyViewModel = privacyViewModel,
+                    settingsViewModel = settingsViewModel
+                )
             }
         }
     }
 }
 
 @Composable
-fun FlightDetectionAppApp(viewModel: DetectionViewModel, settingsViewModel: SettingsViewModel) {
+fun FlightDetectionAppApp(
+    detectionViewModel: DetectionViewModel,
+    privacyViewModel: PrivacyViewModel,
+    settingsViewModel: SettingsViewModel
+) {
     val context = LocalContext.current
 
     val permsToRequest = mutableListOf(
@@ -103,9 +117,9 @@ fun FlightDetectionAppApp(viewModel: DetectionViewModel, settingsViewModel: Sett
             if(allGranted) {
                 val serviceIntent = Intent(context, DetectionService::class.java)
                 ContextCompat.startForegroundService(context, serviceIntent)
-            } else {
-                // display privacy screen info
             }
+            // Update privacy VM state after permission request
+            privacyViewModel.updatePermissions()
         }
     )
 
@@ -162,9 +176,9 @@ fun FlightDetectionAppApp(viewModel: DetectionViewModel, settingsViewModel: Sett
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
                 when (currentDestination) {
-                    AppDestinations.DASHBOARD -> DashboardScreen(viewModel)
-                    AppDestinations.CONTEXT_LOGIC -> ContextLogicScreen()
-                    AppDestinations.PRIVACY -> PrivacyScreen()
+                    AppDestinations.DASHBOARD -> DashboardScreen(detectionViewModel)
+                    AppDestinations.CONTEXT_LOGIC -> ContextLogicScreen(detectionViewModel)
+                    AppDestinations.PRIVACY -> PrivacyScreen(privacyViewModel)
                     AppDestinations.SETTINGS -> SettingsScreen(settingsViewModel)
                 }
             }
@@ -180,13 +194,4 @@ enum class AppDestinations(
     CONTEXT_LOGIC("Logic", Icons.Default.Info),
     PRIVACY("Privacy", Icons.Default.Lock),
     SETTINGS("Settings", Icons.Default.Settings),
-}
-
-@Composable
-fun ContextLogicScreen(){
-    Text("Placeholder")
-}
-@Composable
-fun PrivacyScreen(){
-    Text("Placeholder")
 }
