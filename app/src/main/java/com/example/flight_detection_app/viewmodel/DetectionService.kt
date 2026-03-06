@@ -22,6 +22,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.Random
 
 class DetectionService: Service() {
     private lateinit var physSensors: PhysicalSensors
@@ -246,18 +247,20 @@ class DetectionService: Service() {
 
         val currentTime = System.nanoTime()
         val ONE_SECOND = 1_000_000_000L
+        val random = Random()
 
         // make a bunch of fake samples for 60 seconds
         for(i in 0..60){
             val ts = currentTime - (60 -i) * ONE_SECOND
-            val sampleVal = when {
+            var sampleVal = when {
                 i < 30 -> 9.81f // 30 seconds of nothing
                 i < 50 -> 10.20f // 20 seconds of 10.20 m/s2 accel for take off roll
-                else -> 11.20f // 10 seconds of 11.20 m/s2 accel for lift off
+                else -> 12.20f // 10 seconds of 12.20 m/s2 accel for lift off
             }
+            sampleVal = (sampleVal + random.nextGaussian() * 0.03).toFloat()
             physSensors.testSampleInjection(ts, sampleVal)  // give one sample at a time to the accel queue
             DetectionState.currentAcceleration.value = sampleVal // to update dashboard UI
-            delay(200)
+            delay(1000)
 
             if (i % 5 == 0){ // run analyze every 5 seconds
                 analyze()
