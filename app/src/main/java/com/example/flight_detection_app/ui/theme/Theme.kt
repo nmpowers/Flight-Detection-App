@@ -9,36 +9,51 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.example.flight_detection_app.viewmodel.SettingsViewModel
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = LightPurpleAccent,
+    secondary = CalmBluePrimary,
+    tertiary = CalmBlueTertiary,
+    background = Color(0xFF1C1B1F),
+    surface = Color(0xFF1C1B1F),
+    surfaceVariant = Color(0xFF49454F),
+    primaryContainer = PurpleContainer,
+    onPrimaryContainer = Color.Black,
+    secondaryContainer = CalmBlueContainer,
+    onSecondaryContainer = Color.Black,
+    onPrimary = Color.Black,
+    onSecondary = Color.Black,
+    onTertiary = Color.Black,
+    onBackground = Color(0xFFE6E1E5),
+    onSurface = Color(0xFFE6E1E5),
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
+    primary = DeepPurpleAccent,
+    secondary = CalmBluePrimary,
+    tertiary = CalmBlueTertiary,
+    background = Color(0xFFF8FAFF), // Very pale blue background
     surface = Color(0xFFFFFBFE),
+    surfaceVariant = Color(0xFFE0E7F1),
+    primaryContainer = PurpleContainer,
+    onPrimaryContainer = Color.Black,
+    secondaryContainer = CalmBlueContainer,
+    onSecondaryContainer = Color.Black,
     onPrimary = Color.White,
     onSecondary = Color.White,
     onTertiary = Color.White,
     onBackground = Color(0xFF1C1B1F),
     onSurface = Color(0xFF1C1B1F),
-    */
 )
 
 @Composable
 fun FlightDetectionAppTheme(
     settingsViewModel: SettingsViewModel,
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Dynamic color is disabled by default to respect custom color scheme
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val uiState by settingsViewModel.uiState.collectAsState()

@@ -49,8 +49,8 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = if (uiState.flying) MaterialTheme.colorScheme.primaryContainer
-                                 else if (uiState.takeoffDetected) MaterialTheme.colorScheme.secondaryContainer
+                containerColor = if (uiState.flying) MaterialTheme.colorScheme.secondaryContainer
+                                 else if (uiState.takeoffDetected) MaterialTheme.colorScheme.primaryContainer
                                  else MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
@@ -60,18 +60,24 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
                     text = uiState.status,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = if (uiState.flying) MaterialTheme.colorScheme.onPrimaryContainer
-                            else if (uiState.takeoffDetected) MaterialTheme.colorScheme.onSecondaryContainer
+                    color = if (uiState.flying) MaterialTheme.colorScheme.onSecondaryContainer
+                            else if (uiState.takeoffDetected) MaterialTheme.colorScheme.onPrimaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        Card(modifier = Modifier.fillMaxWidth()){
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor=MaterialTheme.colorScheme.primaryContainer,
+                contentColor=MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        ){
             Row(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column {
                     Text("Live Acceleration", style = MaterialTheme.typography.labelMedium)
@@ -91,7 +97,13 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
         }
 
         // Counter
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor=MaterialTheme.colorScheme.primaryContainer,
+                contentColor=MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        ) {
             Row(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

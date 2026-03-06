@@ -19,8 +19,11 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -137,7 +140,22 @@ fun FlightDetectionAppApp(
 
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.DASHBOARD) }
 
+    // Define colors outside of navigationSuiteItems lambda
+    val navSuiteItemColors = NavigationSuiteDefaults.itemColors(
+        navigationBarItemColors = NavigationBarItemDefaults.colors(
+            indicatorColor = MaterialTheme.colorScheme.secondary,
+            selectedIconColor = MaterialTheme.colorScheme.onSecondary,
+            selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            unselectedIconColor = MaterialTheme.colorScheme.secondary,
+            unselectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+        )
+    )
+
     NavigationSuiteScaffold(
+        navigationSuiteColors = NavigationSuiteDefaults.colors(
+            navigationBarContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            navigationBarContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        ),
         navigationSuiteItems = {
             AppDestinations.entries.forEach {
                 item(
@@ -147,6 +165,7 @@ fun FlightDetectionAppApp(
                             contentDescription = it.label
                         )
                     },
+                    colors = navSuiteItemColors,
                     label = { Text(it.label) },
                     selected = it == currentDestination,
                     onClick = { currentDestination = it }
