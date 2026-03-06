@@ -134,6 +134,11 @@ class DetectionService: Service() {
         DetectionState.currentAcceleration.value = rollingAvgs.lastOrNull()?.value ?: 0f
         DetectionState.currentVariance.value = rollingVars.lastOrNull()?.value ?: 0f
 
+        // Reset detection state values for new takeoff analysis
+        DetectionState.liftoffDetected.value = false
+        DetectionState.nearAirport.value = false
+        DetectionState.takeoffDetected.value = false
+
         // The paper found that if the data was super noisy, there was a clear difference
         // between walking/running and a takeoff. The walking & running was much more noisy, while takeoff was smooth
         if (checkForNoise(rollingVars)) {
@@ -148,15 +153,19 @@ class DetectionService: Service() {
         if(rollOccurred){
             takeoffDetected = true
             DetectionState.takeoffDetected.value = true
+            DetectionState.nearAirport.value = false
+            DetectionState.liftoffDetected.value = false
 
             // check if liftoff as occurred within the same sequence
             val liftoffDetected = detectLift(rollingAvgs)
             if(liftoffDetected){
                 DetectionState.liveStatus.value = "Liftoff detected! Checking for airport proxy..."
+                DetectionState.liftoffDetected.value = true
                 val nearAirport = virtSensors.isNearAirport()
                 if (nearAirport) {
                     flyingDetected = true
                     takeoffDetected = false
+                    DetectionState.nearAirport.value = true
 
                     // update app settings with new info
                     serviceScope.launch {

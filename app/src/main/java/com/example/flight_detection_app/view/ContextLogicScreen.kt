@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,16 +25,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.PaintingStyle.Companion.Stroke
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Circle
 import com.composables.icons.lucide.CircleCheck
 import com.composables.icons.lucide.Lucide
@@ -81,17 +77,51 @@ fun ContextLogicScreen(viewModel: DetectionViewModel){
 
         Text("Algorithm State Machine", fontWeight = FontWeight.Bold)
 
+        if (uiState.flying && uiState.takeoffDetected) {
+            Card(
+                modifier = Modifier,
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFd3ebd3))
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp).fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Lucide.Check,
+                        contentDescription = "Acceleration Icon",
+                        modifier = Modifier.size(24.dp),
+                        tint = Color(0xFF32912c)
+                    )
+                    Text(
+                        text="Flight confirmed!",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
+                }
+            }
+        }
+
+
         ValueIndicator(
             label = "Takeoff Roll",
             description = "Acceleration of 9.95 to 10.42 m/s² for 17 seconds according to flyDetect paper",
-            value = uiState.takeoffDetected || uiState.flying,
-            activeColor = Color.Yellow
+            value = uiState.takeoffDetected,
+            activeColor = Color.Green
         )
 
         ValueIndicator(
-            label = "Liftoff -> Flight Confirmed",
+            label = "Liftoff",
             description = "Acceleration of 11.2 m/s² or more for 5 seconds according to flyDetect paper",
-            value = uiState.flying,
+            value = uiState.liftoffDetected,
+            activeColor = Color.Green
+        )
+
+        ValueIndicator(
+            label = "Near Airport",
+            description = "GPS location within 2 miles of an airport",
+            value = uiState.nearAirport,
             activeColor = Color.Green
         )
 
