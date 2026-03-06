@@ -46,7 +46,7 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = if (uiState.flying) MaterialTheme.colorScheme.primaryContainer
+                containerColor = if (uiState.flying) MaterialTheme.colorScheme.secondaryContainer
                                  else MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
@@ -56,17 +56,23 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
                     text = uiState.status,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = if (uiState.flying) MaterialTheme.colorScheme.onPrimaryContainer
+                    color = if (uiState.flying) MaterialTheme.colorScheme.onSecondaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        Card(modifier = Modifier.fillMaxWidth()){
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor=MaterialTheme.colorScheme.primaryContainer,
+                contentColor=MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        ){
             Row(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column {
                     Text("Live Acceleration", style = MaterialTheme.typography.labelMedium)
@@ -86,7 +92,13 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
         }
 
         // Counter
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor=MaterialTheme.colorScheme.primaryContainer,
+                contentColor=MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        ) {
             Row(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
