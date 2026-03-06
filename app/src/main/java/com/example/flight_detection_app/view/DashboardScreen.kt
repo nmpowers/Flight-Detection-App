@@ -50,6 +50,7 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
                 containerColor = if (uiState.flying) MaterialTheme.colorScheme.primaryContainer
+                                 else if (uiState.takeoffDetected) MaterialTheme.colorScheme.secondaryContainer
                                  else MaterialTheme.colorScheme.surfaceVariant
             )
         ) {
@@ -60,6 +61,7 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = if (uiState.flying) MaterialTheme.colorScheme.onPrimaryContainer
+                            else if (uiState.takeoffDetected) MaterialTheme.colorScheme.onSecondaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -113,6 +115,14 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
         }
 
         Button(
+            onClick = { DetectionState.startNoiseSimulation.value = true },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+        ) {
+            Text("Simulate Noise (Physical Activity)")
+        }
+
+        Button(
             onClick = {DetectionState.startTestSimulation.value = true},
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
@@ -121,7 +131,7 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
         }
 
         Text(
-            text = "**Emulator location must be set close to Boston Logan Airport to pass the virtual proximity sensor check!**",
+            text = "**Emulator location must be set close to Boston Logan Airport or other airports in README to pass the virtual proximity sensor check!**",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

@@ -141,7 +141,7 @@ fun LiveAccelStats(points: List<Float>){
         }
         return
     }
-
+    // using a canvas to generate a simple graph
     Canvas(modifier = Modifier.fillMaxSize().padding(16.dp)){
         // setup graph parameters with expected size for acceleration
         val w = size.width

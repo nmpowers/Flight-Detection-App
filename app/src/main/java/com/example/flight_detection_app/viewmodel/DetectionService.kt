@@ -40,8 +40,16 @@ class DetectionService: Service() {
         serviceScope.launch{
             DetectionState.startTestSimulation.collect { test ->
                 if (test) {
-                    takeoffSim() // run simulation then reset button trigger
+                    takeoffSim() // run simulation then reset trigger
                     DetectionState.startTestSimulation.value = false
+                }
+            }
+        }
+        serviceScope.launch{
+            DetectionState.startNoiseSimulation.collect { test ->
+                if (test){
+                    noiseSim() // run the noise simulation and reset trigger
+                    DetectionState.startNoiseSimulation.value = false
                 }
             }
         }
@@ -213,6 +221,10 @@ class DetectionService: Service() {
             .build()
     }
 
+    /**
+     * A function for simulating flight detection, that injects fake samples into the
+     * physical sensors object. The injected samples will trigger both a takeoff and liftoff detection.
+     */
     private suspend fun takeoffSim(){
         physSensors.simulationEnabled = true // mutex for locking recording to simulation
         physSensors.clearQueue() // clear existing data
@@ -239,6 +251,45 @@ class DetectionService: Service() {
             delay(200)
 
             if (i % 5 == 0){ // run analyze every 5 seconds
+                analyze()
+            }
+        }
+        physSensors.simulationEnabled = false // release mutex
+    }
+
+    /**
+     * A function to simulate the noise someone may normally generate when using their
+     * phone while doing physical activity.
+     *
+     * This simulation can be used to show that the noise will be
+     * ignored and not registered as a liftoff or takeoff.
+     */
+    private suspend fun noiseSim(){
+        physSensors.simulationEnabled = true
+        physSensors.clearQueue()
+
+        flyingDetected = false
+        takeoffDetected = false
+        DetectionState.takeoffDetected.value = false
+        DetectionState.liveStatus.value = "Starting noise simulation..."
+
+        val currentTime = System.nanoTime()
+        val ONE_SECOND = 1_000_000_000L
+
+        // generating 60 seconds of data
+        for (i in 0..60){
+            val ts = currentTime - (60 -i) * ONE_SECOND
+
+            val sampleVal = when { // goes back and forth between high and low values after 40 seconds
+                i > 40 -> if (i % 2 ==0) 14.0f else 6.0f
+                else -> 9.81f
+            }
+
+            physSensors.testSampleInjection(ts, sampleVal)
+            DetectionState.currentAcceleration.value = sampleVal
+
+            delay(200)
+            if(i % 5 == 0 ) {
                 analyze()
             }
         }
