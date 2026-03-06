@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import com.example.flight_detection_app.model.PhysicalSensors
 import com.example.flight_detection_app.model.Sample
@@ -19,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class DetectionService: Service() {
@@ -140,6 +142,12 @@ class DetectionService: Service() {
                     serviceScope.launch {
                         appSettings.setFlyState(true)
                         appSettings.incrementFlyCounter()
+
+                        // Check if user has enabled the lower brightness setting
+                        val shouldLower = appSettings.lowerBrightnessFlow.first()
+                        if (shouldLower) {
+                            changeScreenBrightness(10)
+                        }
                     }
 
                     val notif = createNotif("Flying detected, please turn on Airplane Mode.")
@@ -149,6 +157,27 @@ class DetectionService: Service() {
             }
         } else { // if roll is undetected then we return false
             takeoffDetected = false
+        }
+    }
+
+    // The virtual device will not show a dimmed screen in the emulator. Check the device's control
+    // center to see the decreased brightness value on the slider
+    private fun changeScreenBrightness(screenBrightnessValue: Int) {
+        // This should always be true because the user has to grant this permission to turn on the
+        // lower brightness setting
+        if (Settings.System.canWrite(this)) {
+            // Change the screen brightness change mode to manual
+            Settings.System.putInt(
+                contentResolver,
+                Settings.System.SCREEN_BRIGHTNESS_MODE,
+                Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL
+            )
+            // Apply the screen brightness value to the system
+            Settings.System.putInt(
+                contentResolver,
+                Settings.System.SCREEN_BRIGHTNESS,
+                screenBrightnessValue
+            )
         }
     }
 

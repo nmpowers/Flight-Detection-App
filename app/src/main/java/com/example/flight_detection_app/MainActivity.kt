@@ -39,7 +39,9 @@ import com.example.flight_detection_app.viewmodel.DetectionViewModel
 import com.example.flight_detection_app.view.DashboardScreen
 import com.example.flight_detection_app.view.PrivacyScreen
 import com.example.flight_detection_app.model.AppSettings
+import com.example.flight_detection_app.view.SettingsScreen
 import com.example.flight_detection_app.viewmodel.DetectionService
+import com.example.flight_detection_app.viewmodel.SettingsViewModel
 import com.example.flight_detection_app.viewmodel.PrivacyViewModel
 
 class MainActivity : ComponentActivity() {
@@ -56,6 +58,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val settingsViewModel: SettingsViewModel by viewModels {
+        object: ViewModelProvider.Factory {
+            override fun <T: ViewModel> create(modelClass: Class<T>): T {
+                val settings = AppSettings(applicationContext)
+
+                // inject the dependency for settings in return
+                @Suppress("UNCHECKED_CAST")
+                return SettingsViewModel(settings) as T
+            }
+        }
+    }
+
+
     private val privacyViewModel: PrivacyViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,7 +80,8 @@ class MainActivity : ComponentActivity() {
             FlightDetectionAppTheme {
                 FlightDetectionAppApp(
                     detectionViewModel = detectionViewModel,
-                    privacyViewModel = privacyViewModel
+                    privacyViewModel = privacyViewModel,
+                    settingsViewModel = settingsViewModel
                 )
             }
         }
@@ -75,7 +91,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun FlightDetectionAppApp(
     detectionViewModel: DetectionViewModel,
-    privacyViewModel: PrivacyViewModel
+    privacyViewModel: PrivacyViewModel,
+    settingsViewModel: SettingsViewModel
 ) {
     val context = LocalContext.current
 
@@ -142,7 +159,7 @@ fun FlightDetectionAppApp(
                     AppDestinations.DASHBOARD -> DashboardScreen(detectionViewModel)
                     AppDestinations.CONTEXT_LOGIC -> ContextLogicScreen()
                     AppDestinations.PRIVACY -> PrivacyScreen(privacyViewModel)
-                    AppDestinations.SETTINGS -> SettingsScreen()
+                    AppDestinations.SETTINGS -> SettingsScreen(settingsViewModel)
                 }
             }
         }
@@ -161,9 +178,5 @@ enum class AppDestinations(
 
 @Composable
 fun ContextLogicScreen(){
-    Text("Placeholder")
-}
-@Composable
-fun SettingsScreen(){
     Text("Placeholder")
 }
