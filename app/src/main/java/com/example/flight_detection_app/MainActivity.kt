@@ -96,8 +96,6 @@ fun FlightDetectionAppApp(
             if(allGranted) {
                 val serviceIntent = Intent(context, DetectionService::class.java)
                 ContextCompat.startForegroundService(context, serviceIntent)
-            } else {
-                // display privacy screen info
             }
             // Update privacy VM state after permission request
             privacyViewModel.updatePermissions()
