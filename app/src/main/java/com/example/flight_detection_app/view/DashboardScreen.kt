@@ -1,5 +1,7 @@
 package com.example.flight_detection_app.view
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Gauge
@@ -31,6 +34,7 @@ import com.example.flight_detection_app.model.DetectionState
 @Composable
 fun DashboardScreen(viewModel: DetectionViewModel) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -64,6 +68,21 @@ fun DashboardScreen(viewModel: DetectionViewModel) {
                             else if (uiState.takeoffDetected) MaterialTheme.colorScheme.onPrimaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+
+        if (uiState.flying) {
+            Button(onClick = {
+                // Create an intent to open the Airplane Mode settings
+                val intent = Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS).apply {
+                    // Optional: Ensures the settings page opens as a new task
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+
+                // Launch the activity
+                context.startActivity(intent)
+            }) {
+                Text(text = "Open Airplane Mode Settings")
             }
         }
 
