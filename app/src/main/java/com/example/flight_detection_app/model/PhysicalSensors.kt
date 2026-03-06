@@ -64,6 +64,7 @@ class PhysicalSensors(context: Context) : SensorEventListener {
                 accelQueue.addLast(Sample(ts, mag))
                 cullQueue(accelQueue, ts, ACCEL_WINDOW)
                 DetectionState.currentAcceleration.value = mag
+                DetectionState.accelData.value = accelQueue.takeLast(100).map { it.value } // send the last 100 points of acceleration data to UI
             }
             Sensor.TYPE_PRESSURE -> {
                 val press = event.values[0] // the only parameter is pressure in hPa
@@ -104,6 +105,7 @@ class PhysicalSensors(context: Context) : SensorEventListener {
     fun testSampleInjection(ts: Long, value: Float){
         accelQueue.addLast(Sample(ts, value))
         cullQueue(accelQueue, ts, ACCEL_WINDOW)
+        DetectionState.accelData.value = accelQueue.takeLast(100).map { it.value } // feed sensor data to UI
     }
 
     /**

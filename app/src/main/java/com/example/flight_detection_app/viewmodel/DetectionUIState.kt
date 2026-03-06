@@ -6,5 +6,6 @@ data class DetectionUIState (
     val pressure: Float = 0f,
     val takeoffDetected: Boolean = false,
     val flightCount: Int = 0,
-    val status: String = "Detecting..."
+    val status: String = "Detecting...",
+    val accelData: List<Float> = emptyList()
 )

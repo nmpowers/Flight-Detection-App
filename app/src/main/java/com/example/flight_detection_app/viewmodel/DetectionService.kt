@@ -139,6 +139,7 @@ class DetectionService: Service() {
         val rollOccurred = detectRoll(rollingAvgs)
         if(rollOccurred){
             takeoffDetected = true
+            DetectionState.takeoffDetected.value = true
 
             // check if liftoff as occurred within the same sequence
             val liftoffDetected = detectLift(rollingAvgs)

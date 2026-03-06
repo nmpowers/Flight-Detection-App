@@ -37,6 +37,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.flight_detection_app.ui.theme.FlightDetectionAppTheme
 import com.example.flight_detection_app.viewmodel.DetectionViewModel
 import com.example.flight_detection_app.view.DashboardScreen
+import com.example.flight_detection_app.view.ContextLogicScreen
 import com.example.flight_detection_app.model.AppSettings
 import com.example.flight_detection_app.view.SettingsScreen
 import com.example.flight_detection_app.viewmodel.DetectionService
@@ -144,7 +145,7 @@ fun FlightDetectionAppApp(viewModel: DetectionViewModel, settingsViewModel: Sett
             Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
                 when (currentDestination) {
                     AppDestinations.DASHBOARD -> DashboardScreen(viewModel)
-                    AppDestinations.CONTEXT_LOGIC -> ContextLogicScreen()
+                    AppDestinations.CONTEXT_LOGIC -> ContextLogicScreen(viewModel)
                     AppDestinations.PRIVACY -> PrivacyScreen()
                     AppDestinations.SETTINGS -> SettingsScreen(settingsViewModel)
                 }
@@ -161,11 +162,6 @@ enum class AppDestinations(
     CONTEXT_LOGIC("Logic", Icons.Default.Info),
     PRIVACY("Privacy", Icons.Default.Lock),
     SETTINGS("Settings", Icons.Default.Settings),
-}
-
-@Composable
-fun ContextLogicScreen(){
-    Text("Placeholder")
 }
 @Composable
 fun PrivacyScreen(){

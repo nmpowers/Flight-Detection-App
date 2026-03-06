@@ -50,6 +50,12 @@ class DetectionViewModel(
                 _uiState.update { it.copy(status = newStatus)}
             }
         }
+
+        viewModelScope.launch{
+            DetectionState.accelData.collect { window ->
+                _uiState.update { it.copy(accelData = window)}
+            }
+        }
     }
 
 }

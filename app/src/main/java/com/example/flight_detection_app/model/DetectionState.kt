@@ -9,4 +9,5 @@ object DetectionState {
     val takeoffDetected = MutableStateFlow(false)
     val liveStatus = MutableStateFlow("Analyzing for takeoff...")
     val startTestSimulation = MutableStateFlow(false); // for triggering the test button
+    val accelData = MutableStateFlow<List<Float>>(emptyList())
 }
