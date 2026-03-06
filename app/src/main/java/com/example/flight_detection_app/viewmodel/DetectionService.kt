@@ -257,7 +257,12 @@ class DetectionService: Service() {
                 i < 50 -> 10.20f // 20 seconds of 10.20 m/s2 accel for take off roll
                 else -> 12.20f // 10 seconds of 12.20 m/s2 accel for lift off
             }
-            sampleVal = (sampleVal + random.nextGaussian() * 0.03).toFloat()
+            sampleVal = (sampleVal + random.nextGaussian() * 0.02).toFloat()
+            sampleVal = when {
+                i < 50 -> sampleVal.coerceIn(9.95f, 10.42f)
+                else -> sampleVal
+            }
+
             physSensors.testSampleInjection(ts, sampleVal)  // give one sample at a time to the accel queue
             DetectionState.currentAcceleration.value = sampleVal // to update dashboard UI
             delay(1000)
