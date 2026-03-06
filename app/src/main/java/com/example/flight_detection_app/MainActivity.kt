@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FlightDetectionAppTheme {
+            FlightDetectionAppTheme(settingsViewModel) {
                 FlightDetectionAppApp(
                     detectionViewModel = detectionViewModel,
                     privacyViewModel = privacyViewModel,
