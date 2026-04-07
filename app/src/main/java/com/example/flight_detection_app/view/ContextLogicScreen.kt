@@ -51,9 +51,10 @@ fun ContextLogicScreen(viewModel: DetectionViewModel){
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Sensor Fusion",
+            text = "Aircraft Telemetry", // Changed from "Sensor Fusion"
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
         )
 
         Text(
@@ -64,11 +65,12 @@ fun ContextLogicScreen(viewModel: DetectionViewModel){
 
         HorizontalDivider()
 
-        Text("Live Accelerometer Stats (Last 100 samples)", fontWeight = FontWeight.Bold)
+        Text("Live Accelerometer Window", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         Card(
             modifier = Modifier.fillMaxWidth().height(200.dp),
             shape = RoundedCornerShape(8.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.Black)
+            // Changed graph background to dark navy to match theme
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF031A33))
         ){
             LiveAccelStats(uiState.accelData)
         }
@@ -204,8 +206,8 @@ fun LiveAccelStats(points: List<Float>){
 
         drawPath(
             path = path,
-            color = Color.Blue,
-            style = Stroke(width = 4f)
+            color = Color(0xFFF9A826), // FlightGold
+            style = Stroke(width = 6f) // Made the line a bit thicker for visibility
         )
     }
 }

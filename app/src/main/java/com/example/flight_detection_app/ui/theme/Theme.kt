@@ -14,45 +14,44 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.flight_detection_app.viewmodel.SettingsViewModel
 
 private val DarkColorScheme = darkColorScheme(
-    primary = LightPurpleAccent,
-    secondary = CalmBluePrimary,
-    tertiary = CalmBlueTertiary,
-    background = Color(0xFF1C1B1F),
-    surface = Color(0xFF1C1B1F),
-    surfaceVariant = Color(0xFF49454F),
-    primaryContainer = PurpleContainer,
-    onPrimaryContainer = Color.Black,
-    secondaryContainer = CalmBlueContainer,
-    onSecondaryContainer = Color.Black,
-    onPrimary = Color.Black,
-    onSecondary = Color.Black,
-    onTertiary = Color.Black,
+    primary = FlightGold,
+    onPrimary = DarkerNavy,
+    secondary = LightNavy,
+    onSecondary = Color.White,
+    tertiary = FlightOrange,
+    background = NightSky,
+    surface = SurfaceDark,
+    surfaceVariant = Color(0xFF153254),
+    onSurfaceVariant = Color(0xFFB0C4DE),
+    primaryContainer = Color(0xFF153254),
+    onPrimaryContainer = FlightGold,
+    secondaryContainer = FlightGold,
+    onSecondaryContainer = DarkerNavy,
     onBackground = Color(0xFFE6E1E5),
     onSurface = Color(0xFFE6E1E5),
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = DeepPurpleAccent,
-    secondary = CalmBluePrimary,
-    tertiary = CalmBlueTertiary,
-    background = Color(0xFFF8FAFF), // Very pale blue background
-    surface = Color(0xFFFFFBFE),
-    surfaceVariant = Color(0xFFE0E7F1),
-    primaryContainer = PurpleContainer,
-    onPrimaryContainer = Color.Black,
-    secondaryContainer = CalmBlueContainer,
-    onSecondaryContainer = Color.Black,
+    primary = DeepNavy,
     onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
+    secondary = FlightGold,
+    onSecondary = DeepNavy,
+    tertiary = FlightOrange,
+    background = CloudWhite,
+    surface = Color.White,
+    surfaceVariant = Color(0xFFE0E7F1),
+    onSurfaceVariant = Color(0xFF4A5568),
+    primaryContainer = DeepNavy,
+    onPrimaryContainer = Color.White,
+    secondaryContainer = FlightGold,
+    onSecondaryContainer = DeepNavy,
+    onBackground = Color(0xFF1A202C),
+    onSurface = Color(0xFF1A202C),
 )
 
 @Composable
 fun FlightDetectionAppTheme(
     settingsViewModel: SettingsViewModel,
-    // Dynamic color is disabled by default to respect custom color scheme
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -63,7 +62,6 @@ fun FlightDetectionAppTheme(
             val context = LocalContext.current
             if (uiState.darkMode) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         uiState.darkMode -> DarkColorScheme
         else -> LightColorScheme
     }

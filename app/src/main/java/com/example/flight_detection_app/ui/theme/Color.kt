@@ -2,21 +2,15 @@ package com.example.flight_detection_app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Premium Aviation Palette based on Launcher Logo
+val DeepNavy = Color(0xFF003366) // The rich blue from the logo
+val DarkerNavy = Color(0xFF031A33) // For dark mode backgrounds
+val LightNavy = Color(0xFF2A659A)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val FlightGold = Color(0xFFF9A826) // The gold/orange dot from the logo
+val FlightOrange = Color(0xFFE67E22)
 
-// Calm Blue Palette
-val CalmBluePrimary = Color(0xFF4A90E2)
-val CalmBlueSecondary = Color(0xFF5C7EAD)
-val CalmBlueTertiary = Color(0xFF7B96B8)
-val CalmBlueContainer = Color(0xFFD1E3F8)
-
-// Purple Accent
-val DeepPurpleAccent = Color(0xFF8E44AD)
-val LightPurpleAccent = Color(0xFFBB8FCE)
-val PurpleContainer = Color(0xFFEBDEF0)
+// Neutrals
+val CloudWhite = Color(0xFFF5F8FA)
+val NightSky = Color(0xFF071324)
+val SurfaceDark = Color(0xFF0D223B)
