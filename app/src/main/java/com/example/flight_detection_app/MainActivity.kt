@@ -47,6 +47,8 @@ import com.example.flight_detection_app.view.SettingsScreen
 import com.example.flight_detection_app.viewmodel.DetectionService
 import com.example.flight_detection_app.viewmodel.SettingsViewModel
 import com.example.flight_detection_app.viewmodel.PrivacyViewModel
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.example.flight_detection_app.view.SplashScreen
 
 class MainActivity : ComponentActivity() {
     // using factory to make viewModel instance
@@ -78,6 +80,7 @@ class MainActivity : ComponentActivity() {
     private val privacyViewModel: PrivacyViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -138,7 +141,7 @@ fun FlightDetectionAppApp(
         }
     }
 
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.DASHBOARD) }
+    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.SPLASH) }
 
     // Define colors outside of navigationSuiteItems lambda
     val navSuiteItemColors = NavigationSuiteDefaults.itemColors(
@@ -151,35 +154,41 @@ fun FlightDetectionAppApp(
         )
     )
 
-    NavigationSuiteScaffold(
-        navigationSuiteColors = NavigationSuiteDefaults.colors(
-            navigationBarContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            navigationBarContentColor = MaterialTheme.colorScheme.onSecondaryContainer
-        ),
-        navigationSuiteItems = {
-            AppDestinations.entries.forEach {
-                item(
-                    icon = {
-                        Icon(
-                            it.icon,
-                            contentDescription = it.label
-                        )
-                    },
-                    colors = navSuiteItemColors,
-                    label = { Text(it.label) },
-                    selected = it == currentDestination,
-                    onClick = { currentDestination = it }
-                )
+    if (currentDestination == AppDestinations.SPLASH) {
+        SplashScreen(
+            onAnimationFinished = {
+                currentDestination = AppDestinations.DASHBOARD
             }
-        }
-    ) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-                when (currentDestination) {
-                    AppDestinations.DASHBOARD -> DashboardScreen(detectionViewModel)
-                    AppDestinations.CONTEXT_LOGIC -> ContextLogicScreen(detectionViewModel)
-                    AppDestinations.PRIVACY -> PrivacyScreen(privacyViewModel)
-                    AppDestinations.SETTINGS -> SettingsScreen(settingsViewModel)
+        )
+    } else {
+        // Otherwise, show your normal NavigationSuiteScaffold
+        NavigationSuiteScaffold(
+            navigationSuiteColors = NavigationSuiteDefaults.colors(
+                navigationBarContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                navigationBarContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            ),
+            navigationSuiteItems = {
+                // NEW: Filter out the SPLASH screen so it doesn't appear as a button!
+                AppDestinations.entries.filter { it != AppDestinations.SPLASH }.forEach {
+                    item(
+                        icon = { Icon(it.icon, contentDescription = it.label) },
+                        colors = navSuiteItemColors,
+                        label = { Text(it.label) },
+                        selected = it == currentDestination,
+                        onClick = { currentDestination = it }
+                    )
+                }
+            }
+        ) {
+            Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+                    when (currentDestination) {
+                        AppDestinations.DASHBOARD -> DashboardScreen(detectionViewModel)
+                        AppDestinations.CONTEXT_LOGIC -> ContextLogicScreen(detectionViewModel)
+                        AppDestinations.PRIVACY -> PrivacyScreen(privacyViewModel)
+                        AppDestinations.SETTINGS -> SettingsScreen(settingsViewModel)
+                        AppDestinations.SPLASH -> {} // Handled above, but exhaustive when requires it
+                    }
                 }
             }
         }
@@ -190,6 +199,7 @@ enum class AppDestinations(
     val label: String,
     val icon: ImageVector,
 ) {
+    SPLASH("Splash", Icons.Default.Home),
     DASHBOARD("Dashboard", Icons.Default.Home),
     CONTEXT_LOGIC("Logic", Icons.Default.Info),
     PRIVACY("Privacy", Icons.Default.Lock),
